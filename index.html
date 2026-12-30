@@ -101,13 +101,41 @@ function render(r){
  if(media&&file&&!isPreview){
    const a=link("Descargar "+file.toUpperCase(),media,"button primary");
    a.download=String(r.title||"audio").replace(/[^\w .-]/gu,"_").slice(0,110)+(String(r.title||"").toLowerCase().endsWith("."+file)?"":"."+file);
-   a.title="Abre o guarda el archivo original según el navegador y el proveedor";
+   a.title="Guarda el archivo original; si no se puede guardar automáticamente, se abre la fuente.";
+   a.addEventListener("click",e=>saveLink(e,a,media,file,r.filesize));
    actions.append(a);
  }else if(media&&file&&isPreview){
-   const a=link("MP3 de escucha",media,"button secondary");a.title="Versión de escucha; el original está en la fuente";actions.append(a);
+   const a=link("Guardar MP3 de escucha",media,"button secondary");a.title="Versión de escucha; el original está en la fuente";a.download=String(r.title||"audio").replace(/[^\w .-]/gu,"_").replace(/\.[^.]+$/,"")+".mp3";a.addEventListener("click",e=>saveLink(e,a,media,"mp3",r.filesize));actions.append(a);
  }
  actions.append(link(isPreview?"Descargar original":"Abrir fuente",source,"button "+(isPreview?"primary":"secondary")));
  detail.append(desc,actions);card.append(icon,detail);list.append(card);return true;
+}
+async function saveLink(event,a,media,file,filesize){
+ // Only a user-initiated download. Use direct browser navigation for unknown/large files.
+ if(a.dataset.fallback==="1"||event.metaKey||event.ctrlKey||event.shiftKey||!Number.isFinite(filesize)||filesize>25*1024*1024||filesize<=0)return;
+ event.preventDefault();
+ if(a.dataset.busy==="1")return;
+ const label=a.textContent;a.dataset.busy="1";a.textContent="Guardando…";a.setAttribute("aria-busy","true");
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{
+   const response=await fetch(media,{credentials:"omit",signal:controller.signal,referrerPolicy:"no-referrer"});
+   if(!response.ok)throw Error("fetch");
+   const type=(response.headers.get("content-type")||"").toLowerCase();
+   if(type&&!type.startsWith("audio/")&&!type.startsWith("application/ogg")&&!type.startsWith("application/octet-stream"))throw Error("type");
+   if(Number(response.headers.get("content-length")||0)>25*1024*1024)throw Error("size");
+   if(!response.body)throw Error("stream");
+   const reader=response.body.getReader(),chunks=[];let total=0;
+   while(true){const {value,done}=await reader.read();if(done)break;total+=value.byteLength;if(total>25*1024*1024){await reader.cancel();throw Error("size")}chunks.push(value)}
+   const object=URL.createObjectURL(new Blob(chunks,{type:type||"application/octet-stream"}));
+   const dl=document.createElement("a");dl.href=object;dl.download=a.download||"audio."+file;document.body.append(dl);dl.click();dl.remove();setTimeout(()=>URL.revokeObjectURL(object),60000);
+   a.textContent="Guardado";
+   setTimeout(()=>{a.textContent=label},1800);
+ }catch{
+   a.removeAttribute("download");
+   a.textContent="Abrir archivo";
+   a.title="Si Safari lo reproduce, usa Compartir y Guardar en Archivos. Toca otra vez para abrirlo.";
+   a.dataset.fallback="1";
+ }finally{clearTimeout(timer);delete a.dataset.busy;a.removeAttribute("aria-busy")}
 }
 function setStatus(message,error=false){status.textContent=message;status.classList.toggle("error",error)}
 async function search(reset=true){
