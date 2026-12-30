@@ -148,7 +148,7 @@ def health():
 def download():
     if request.method=='OPTIONS': return ('',204)
     origin=request.headers.get('Origin')
-    if origin and origin!=ALLOWED_ORIGIN and origin!=request.host_url.rstrip('/'):
+    if origin and origin not in {ALLOWED_ORIGIN, request.host_url.rstrip('/'), 'https://'+request.host}:
         return jsonify(error='Origen no permitido.'),403
     if not allowed_rate():return jsonify(error='Espera unos minutos antes de descargar de nuevo.'),429
     body=request.get_json(silent=True)
