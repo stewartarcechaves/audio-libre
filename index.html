@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111211" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Busca archivos de audio de dominio público y CC0. Descargas de los archivos disponibles, sin cuentas ni servidor propio.">
+<title>audio libre</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f3;--ink:#171b19;--muted:#626963;--line:#e0e4df;--card:#fff;--accent:#205a45;--on:#fff;--soft:#e8eee9;--red:#9b392e;}
+@media(prefers-color-scheme:dark){:root{--bg:#111211;--ink:#f5f5f3;--muted:#b0b9b2;--line:#2e3530;--card:#1b1f1b;--accent:#9bd5b6;--on:#122319;--soft:#26382d;--red:#ffb4a8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.45}
+.page{max-width:720px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;margin:0 0 58px}
+.wordmark{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.055em;font-size:20px}
+.mark{display:grid;place-items:center;width:37px;height:37px;border-radius:13px;background:var(--accent);color:var(--on)}
+.mark svg{height:23px;width:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.privacy{font-size:12px;letter-spacing:.04em;color:var(--muted);text-align:right}
+.hero{margin-bottom:23px}
+h1{margin:0 0 7px;font-size:clamp(37px,9vw,57px);line-height:1.02;letter-spacing:-.067em;font-weight:730}
+.hero p{margin:12px 0 0;max-width:42ch;color:var(--muted);font-size:17px}
+.searchbox{display:flex;flex-direction:column;gap:10px}
+.search{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:19px;background:var(--card);padding:6px;box-shadow:0 7px 26px #00000006}
+.search svg{width:22px;height:22px;flex:none;margin-left:11px;stroke:var(--muted);fill:none;stroke-width:1.8}
+input{flex:1;min-width:0;background:transparent;color:var(--ink);border:0;outline:0;font-size:16px;font-family:inherit;padding:8px 0}
+button,a.button{font:inherit;font-weight:650;cursor:pointer;border:0;border-radius:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 16px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button.primary,a.primary{background:var(--accent);color:var(--on)}
+button.secondary,a.secondary{background:var(--soft);color:var(--accent)}
+button:disabled{opacity:.6;cursor:wait}
+.formats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.chip{font-size:13px;min-height:40px;padding:6px 13px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:99px}
+.chip[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.suggestions{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 0}
+.suggestions button{min-height:40px;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+.results{margin-top:34px}
+.status{min-height:22px;color:var(--muted);font-size:14px;font-weight:500;margin:0 0 12px}
+.status.error{color:var(--red)}
+.list{display:grid;gap:9px}
+.track{display:grid;grid-template-columns:45px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);padding:15px;border-radius:17px;border:1px solid var(--line)}
+.album{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:var(--soft);color:var(--accent)}
+.album svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round}
+.title{font-size:16px;font-weight:720;line-height:1.3;margin:1px 0 4px;overflow-wrap:anywhere}
+.meta,.rights{font-size:13px;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.rights{margin-top:6px}.rights a,.credit a{color:var(--accent)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.actions a,.actions button{font-size:13px;min-height:43px;padding:8px 13px}
+.more{margin:14px auto 0;display:flex}
+[hidden]{display:none!important}
+footer{margin-top:42px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13px;line-height:1.6}
+footer p{margin:0 0 7px}
+@media(min-width:650px){.page{padding-top:32px}header{margin-bottom:80px}.track{grid-template-columns:48px minmax(0,1fr) auto;align-items:center}.track .actions{grid-column:auto;margin-top:0;justify-content:flex-end}.detail{display:contents}.description{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="page">
+<header><div class="wordmark"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/><circle cx="12" cy="12" r="10" opacity=".3"/></svg></span>audio libre.</div><div class="privacy">SIN CUENTA<br>DESCARGA DIRECTA</div></header>
+<section class="hero"><h1>Encuentra tu audio.</h1><p>Busca música, sonidos y grabaciones de dominio público o CC0.</p></section>
+<form id="search-form" class="searchbox" role="search">
+<div class="search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" aria-label="Buscar audio" placeholder="Nombre, artista o sonido" required maxlength="160" autocomplete="off" enterkeyhint="search"><button id="submit" type="submit" class="primary">Buscar</button></div>
+<div class="formats" aria-label="Filtrar resultados"><button type="button" class="chip" data-format="" aria-pressed="true">Todos</button><button type="button" class="chip" data-format="mp3" aria-pressed="false">MP3</button><button type="button" class="chip" data-format="ogg" aria-pressed="false">OGG</button><button type="button" class="chip" data-format="wav" aria-pressed="false">WAV</button></div>
+</form>
+<div id="suggestions" class="suggestions"><button data-query="piano">Piano</button><button data-query="classical music">Clásica</button><button data-query="rainforest">Bosque lluvioso</button><button data-query="ambient">Ambiente</button></div>
+<section class="results" aria-label="Resultados">
+<p id="status" role="status" aria-live="polite" class="status">Comienza con una búsqueda.</p><div id="list" class="list"></div><button id="more" class="secondary more" hidden>Ver más</button>
+</section>
+<footer><p>Solo resultados identificados con CC0 o dominio público en el catálogo. Consulta la licencia en la fuente antes de descargar, especialmente al reutilizar música. Los formatos dependen del archivo ofrecido por su fuente; no se convierten.</p><p class="credit">Búsqueda por <a href="https://openverse.org/" target="_blank" rel="noopener noreferrer">Openverse</a>. No se descarga de YouTube. En iPhone, el archivo se guarda en Descargas de Safari o puedes guardarlo en Archivos desde la fuente.</p></footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const form=$("search-form"), input=$("query"), list=$("list"), status=$("status"), more=$("more"), submit=$("submit");
+const safeLicense=new Set(["cc0","pdm"]);
+const formats=new Set(["mp3","ogg","wav","m4a","flac","opus","oga","aac","aiff","aif"]);
+let format="", active="", page=0, pageCount=0, pending=null, epoch=0, shown=new Set();
+function https(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:null}catch{return null}}
+function el(tag,cls,text){const out=document.createElement(tag);if(cls)out.className=cls;if(text!=null)out.textContent=text;return out}
+function link(label,url,cls){const a=el("a",cls,label);a.href=url;a.rel="noopener noreferrer";a.target="_blank";return a}
+function duration(ms){if(!Number.isFinite(ms)||ms<=0)return "";const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function fileType(r){const ft=String(r.filetype||"").toLowerCase();return formats.has(ft)?ft:""}
+function metadataValid(r){return r&&safeLicense.has(r.license)&&https(r.foreign_landing_url)&&https(r.license_url)&&!r.mature}
+function render(r){
+ if(!metadataValid(r)||shown.has(r.id))return false;
+ const source=https(r.foreign_landing_url),media=https(r.url),license=https(r.license_url),file=fileType(r); 
+ if(format&&file!==format)return false;
+ shown.add(r.id);
+ const card=el("article","track"), icon=el("div","album");icon.setAttribute("aria-hidden","true");
+ icon.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 19V6l11-3v13M9 9l11-3"/><ellipse cx="6" cy="19" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg>';
+ const detail=el("div","detail"),desc=el("div","description");
+ const title=el("h2","title",String(r.title||"Audio sin título").replace(/\.(mp3|wav|ogg|flac|m4a|opus)$/i,""));
+ const name=String(r.creator||"Autor sin identificar");const info=[name,String(r.source||"").replace(/_/g," "),duration(r.duration),file?file.toUpperCase():""].filter(Boolean).join(" · ");
+ desc.append(title,el("p","meta",info));
+ const rights=el("p","rights"); rights.append(link(r.license==="cc0"?"CC0":"Dominio público",license),document.createTextNode(" · "),link("Ver fuente y créditos",source));
+ desc.append(rights);
+ const actions=el("div","actions");
+ // The catalog's Freesound byte URL is a preview, not a guaranteed original.
+ const isPreview=r.source==="freesound";
+ // Direct bytes are offered only for permitted catalog entries, never arbitrary input URLs.
+ if(media&&file&&!isPreview){
+   const a=link("Descargar "+file.toUpperCase(),media,"button primary");
+   a.download=String(r.title||"audio").replace(/[^\w .-]/gu,"_").slice(0,110)+(String(r.title||"").toLowerCase().endsWith("."+file)?"":"."+file);
+   a.title="Abre o guarda el archivo original según el navegador y el proveedor";
+   actions.append(a);
+ }else if(media&&file&&isPreview){
+   const a=link("MP3 de escucha",media,"button secondary");a.title="Versión de escucha; el original está en la fuente";actions.append(a);
+ }
+ actions.append(link(isPreview?"Descargar original":"Abrir fuente",source,"button "+(isPreview?"primary":"secondary")));
+ detail.append(desc,actions);card.append(icon,detail);list.append(card);return true;
+}
+function setStatus(message,error=false){status.textContent=message;status.classList.toggle("error",error)}
+async function search(reset=true){
+ const q=input.value.trim();
+ if(!q){setStatus("Escribe un nombre, artista o sonido.");input.focus();return}
+ if(reset){if(pending)pending.abort();epoch++;active=q;page=0;pageCount=0;shown.clear();list.replaceChildren()}
+ if(!reset&&pending)return;
+ const ticket=epoch,controller=new AbortController();pending=controller;
+ const next=page+1; submit.disabled=true;more.hidden=true;
+ setStatus("Buscando archivos disponibles…");
+ const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+ const url=new URL("https://api.openverse.org/v1/audio/");
+ url.search=new URLSearchParams({q:active,license:"cc0,pdm",page_size:"20",page:String(next),mature:"false",...(format?{extension:format}:{})}).toString();
+ const resp=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"},credentials:"omit",referrerPolicy:"no-referrer"});
+ if(resp.status===429)throw Error("El catálogo alcanzó su límite temporal de consultas. Intenta más tarde.");
+ if(!resp.ok)throw Error("No se pudo consultar el catálogo ("+resp.status+").");
+ const data=await resp.json();if(ticket!==epoch)return;
+ if(!Array.isArray(data.results))throw Error("Respuesta inesperada del catálogo.");
+ page=next;pageCount=Number(data.page_count||0);
+ data.results.forEach(render);
+ setStatus(shown.size?shown.size+" resultados disponibles":(page<pageCount?"Esta página no contiene archivos compatibles. Puedes ver más.":"No se encontraron archivos con esos criterios."));
+ more.hidden=!(page<pageCount);
+ }catch(err){
+ if(ticket!==epoch)return;
+ setStatus(err.name==="AbortError"?"La búsqueda tardó demasiado. Intenta de nuevo.":(err.message==="Failed to fetch"?"No se pudo conectar con el catálogo. Revisa tu conexión.":err.message),true);
+ more.hidden=!(page>0&&page<pageCount);
+ }finally{clearTimeout(timer);if(ticket===epoch){submit.disabled=false;pending=null}}
+}
+form.addEventListener("submit",e=>{e.preventDefault();search(true)});
+document.querySelectorAll("[data-query]").forEach(b=>b.addEventListener("click",()=>{input.value=b.dataset.query;search(true)}));
+document.querySelectorAll("[data-format]").forEach(b=>b.addEventListener("click",()=>{format=b.dataset.format;document.querySelectorAll("[data-format]").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));if(input.value.trim())search(true)}));
+more.addEventListener("click",()=>search(false));
+</script>
+</body></html>
